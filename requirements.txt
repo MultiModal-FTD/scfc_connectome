@@ -1,0 +1,5 @@
+numpy>=1.23
+pandas>=1.5
+scipy>=1.9
+nibabel>=5.0
+nilearn>=0.10
