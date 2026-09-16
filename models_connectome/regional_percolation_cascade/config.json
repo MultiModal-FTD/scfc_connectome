@@ -1,0 +1,18 @@
+{
+  "base": "/network/iss/levy/migliaccio/multiscale/data/paris_01",
+  "connectome_root": "derivatives/connectomes",
+  "structural_npz": "09_structural_longitudinal/structural_longitudinal_all.npz",
+  "regional_changes_csv": "10_regional_failure/regional_changes_long.csv",
+  "cascade_csv": "11_cascade/cascade_exposure_long.csv",
+  "existing_resilience_csv": "11_cascade/models/structural_resilience.csv",
+  "percolation_metadata_json": "12_percolation/attacks/percolation_run_metadata.json",
+  "output_dir": "13_regional_percolation_cascade",
+  "visits": ["M000", "M016", "M032"],
+  "topology_densities": [0.1, 0.2, 0.3],
+  "primary_impact_density": 0.2,
+  "reference_visit": "M000",
+  "manual_exclusions": [],
+  "n_nodes": 116,
+  "n_jobs": 16,
+  "transition_quantile": 0.75
+}

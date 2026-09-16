@@ -1,0 +1,126 @@
+#!/usr/bin/env Rscript
+suppressPackageStartupMessages(library(mgcv))
+
+args <- commandArgs(trailingOnly = TRUE)
+script_dir <- if (length(args) >= 1) args[[1]] else "."
+base <- Sys.getenv("BASE", unset="/network/iss/levy/migliaccio/multiscale/data/paris_01")
+root <- file.path(base, "derivatives/connectomes")
+out <- file.path(root, "13_regional_percolation_cascade")
+dir.create(file.path(out, "models"), showWarnings = FALSE, recursive = TRUE)
+
+inp <- file.path(out, "integrated_subject_node_table.csv.gz")
+d <- read.csv(gzfile(inp), stringsAsFactors = FALSE)
+
+# This package intentionally applies no manual subject exclusions.
+required <- c(
+  "damage12_signed",
+  "exposure01_loo_signed",
+  "prior_self_damage01_signed",
+  "impact_composite_z_M016",
+  "impact_efficiency_relative_M016",
+  "impact_lambda2_relative_M016",
+  "log1p_baseline_strength_raw",
+  "subject","node"
+)
+miss <- setdiff(required, names(d))
+if (length(miss)) stop(paste("Missing columns:", paste(miss, collapse=", ")))
+
+d$subject <- factor(d$subject)
+d$node <- factor(d$node)
+
+model_data <- d[
+  is.finite(d$damage12_signed) &
+  is.finite(d$exposure01_loo_signed) &
+  is.finite(d$prior_self_damage01_signed) &
+  is.finite(d$impact_composite_z_M016) &
+  is.finite(d$log1p_baseline_strength_raw),
+]
+
+cat("Model rows:", nrow(model_data), "\n")
+cat("Subjects:", nlevels(droplevels(model_data$subject)), "\n")
+cat("Nodes:", nlevels(droplevels(model_data$node)), "\n")
+
+# Primary model:
+# prior network exposure + prior self-damage + M016 regional percolation
+# vulnerability + exposure x vulnerability + baseline strength + crossed REs.
+m_primary <- bam(
+  damage12_signed ~
+    s(exposure01_loo_signed, k=5) +
+    s(prior_self_damage01_signed, k=5) +
+    s(impact_composite_z_M016, k=5) +
+    ti(exposure01_loo_signed, impact_composite_z_M016, k=c(5,5)) +
+    s(log1p_baseline_strength_raw, k=5) +
+    s(subject, bs="re") +
+    s(node, bs="re"),
+  data=model_data,
+  method="fREML",
+  discrete=TRUE,
+  nthreads=as.integer(Sys.getenv("SLURM_CPUS_PER_TASK", unset="8"))
+)
+
+# Sensitivity models keep impact metrics separate.
+m_eff <- bam(
+  damage12_signed ~
+    s(exposure01_loo_signed, k=5) +
+    s(prior_self_damage01_signed, k=5) +
+    s(impact_efficiency_relative_M016, k=5) +
+    ti(exposure01_loo_signed, impact_efficiency_relative_M016, k=c(5,5)) +
+    s(log1p_baseline_strength_raw, k=5) +
+    s(subject, bs="re") +
+    s(node, bs="re"),
+  data=model_data,
+  method="fREML", discrete=TRUE,
+  nthreads=as.integer(Sys.getenv("SLURM_CPUS_PER_TASK", unset="8"))
+)
+
+m_l2 <- bam(
+  damage12_signed ~
+    s(exposure01_loo_signed, k=5) +
+    s(prior_self_damage01_signed, k=5) +
+    s(impact_lambda2_relative_M016, k=5) +
+    ti(exposure01_loo_signed, impact_lambda2_relative_M016, k=c(5,5)) +
+    s(log1p_baseline_strength_raw, k=5) +
+    s(subject, bs="re") +
+    s(node, bs="re"),
+  data=model_data,
+  method="fREML", discrete=TRUE,
+  nthreads=as.integer(Sys.getenv("SLURM_CPUS_PER_TASK", unset="8"))
+)
+
+capture.output(summary(m_primary), file=file.path(out,"models","integrated_primary_model_summary.txt"))
+capture.output(summary(m_eff), file=file.path(out,"models","integrated_efficiency_model_summary.txt"))
+capture.output(summary(m_l2), file=file.path(out,"models","integrated_lambda2_model_summary.txt"))
+
+saveRDS(m_primary, file.path(out,"models","integrated_primary_model.rds"))
+saveRDS(m_eff, file.path(out,"models","integrated_efficiency_model.rds"))
+saveRDS(m_l2, file.path(out,"models","integrated_lambda2_model.rds"))
+
+model_data$predicted_integrated_damage12 <- predict(m_primary, newdata=model_data, type="response")
+# Positive = less observed damage than predicted, i.e. candidate network resilience.
+model_data$integrated_network_resilience <- (
+  model_data$predicted_integrated_damage12 - model_data$damage12_signed
+)
+
+keep <- c(
+  "subject","node","roi","damage12_signed",
+  "predicted_integrated_damage12","integrated_network_resilience",
+  "exposure01_loo_signed","prior_self_damage01_signed",
+  "impact_composite_z_M016","impact_efficiency_relative_M016",
+  "impact_lambda2_relative_M016","log1p_baseline_strength_raw"
+)
+write.csv(
+  model_data[, keep],
+  file.path(out,"models","integrated_network_resilience.csv"),
+  row.names=FALSE
+)
+
+cmp <- data.frame(
+  model=c("primary_composite","efficiency","lambda2"),
+  n=c(nobs(m_primary),nobs(m_eff),nobs(m_l2)),
+  deviance_explained=c(summary(m_primary)$dev.expl, summary(m_eff)$dev.expl, summary(m_l2)$dev.expl),
+  adjusted_r2=c(summary(m_primary)$r.sq, summary(m_eff)$r.sq, summary(m_l2)$r.sq),
+  fREML=c(m_primary$gcv.ubre, m_eff$gcv.ubre, m_l2$gcv.ubre)
+)
+write.csv(cmp, file.path(out,"models","model_comparison.csv"), row.names=FALSE)
+
+cat("PASS — integrated GAMM models fit.\n")

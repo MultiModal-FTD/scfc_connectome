@@ -1,0 +1,14 @@
+Install target:
+  /network/iss/levy/migliaccio/multiscale/data/paris_01/code/connectome/connectome_modelling/regional_percolation_cascade
+
+After copying/unzipping the package there:
+
+  cd /network/iss/levy/migliaccio/multiscale/data/paris_01/code/connectome/connectome_modelling/regional_percolation_cascade
+  chmod +x *.py run_all.slurm
+  sbatch run_all.slurm
+
+Expected Slurm job name:
+  REGION_FAIL
+
+Expected output root:
+  /network/iss/levy/migliaccio/multiscale/data/paris_01/derivatives/connectomes/13_regional_percolation_cascade

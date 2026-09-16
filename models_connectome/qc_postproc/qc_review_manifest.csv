@@ -1,0 +1,30 @@
+subject,visit,priority,reason
+0010042VC,M000,PRIMARY,"Extreme baseline sparsity; raw density ~0.028, giant component ~0.259; implausible recovery at M016"
+0010042VC,M016,PRIMARY,Context visit for comparison with extreme M000
+0010042VC,M032,PRIMARY,Context visit for comparison with extreme M000
+0010050NC,M000,PRIMARY,Very sparse baseline; raw density ~0.147; strong later recovery
+0010050NC,M016,PRIMARY,Context visit for longitudinal comparison
+0010050NC,M032,PRIMARY,Context visit for longitudinal comparison
+0010052BF,M000,PRIMARY,Very sparse baseline; raw density ~0.147; fragmented graph
+0010052BF,M016,PRIMARY,Context visit for longitudinal comparison
+0010052BF,M032,PRIMARY,Sparse/fragmented later visit; distinguish progression from technical failure
+0010027LA,M000,PRIMARY,Sparse/fragmented baseline; density ~0.410 then ~0.99 at later visits
+0010027LA,M016,PRIMARY,Context visit for longitudinal comparison
+0010027LA,M032,PRIMARY,Context visit for longitudinal comparison
+0010075LJ,M000,SECONDARY,Low-density baseline tail
+0010057HA,M016,SECONDARY,Low-density M016 tail
+0010077CC,M016,SECONDARY,Low-density/fragmented M016
+0010072CC,M016,SECONDARY,Low-density/fragmented M016
+0010072CC,M032,SECONDARY,Low-density/fragmented M032; could reflect disease progression
+0010082FC,M016,SECONDARY,Low-density/fragmented M016
+0010082FC,M032,SECONDARY,Low-density/fragmented M032
+0010080MM,M016,SECONDARY,Low-density/fragmented M016
+0010080MM,M032,SECONDARY,Low-density/fragmented M032
+0010085FD,M016,SECONDARY,Low-density/fragmented M016
+0010069RJ,M032,SECONDARY,Lowest-density M032 tail; could reflect advanced disease
+0010022PG,M032,SECONDARY,Low-density/fragmented M032
+0010074LP,M032,SECONDARY,Low-density/fragmented M032
+0010048HS,M032,SECONDARY,Low-density/fragmented M032
+0010030RO,M032,SECONDARY,Low-density M032 tail
+0010044BA,M032,SECONDARY,Low-density/fragmented M032
+0010054OG,M032,SECONDARY,Low-density/fragmented M032
