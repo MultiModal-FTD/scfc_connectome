@@ -9,7 +9,7 @@ import networkx as nx
 warnings.filterwarnings("ignore")
 
 BASE = Path("/network/iss/levy/migliaccio/multiscale/data/paris_01")
-FROZEN = BASE / "derivatives/stats/cohort_tables/00_FROZEN_multimodal_longitudinal_cohort.csv"
+FROZEN = BASE / "derivatives/cohort_tables/00_FROZEN_multimodal_longitudinal_cohort.csv"
 OUT = BASE / "derivatives/connectomes/15_spatiotemporal_phenotype/connectome_metrics"
 OUT.mkdir(parents=True, exist_ok=True)
 
