@@ -1,0 +1,11 @@
+#!/bin/bash
+#SBATCH --job-name=CONN_SENS_RAW
+#SBATCH --partition=compute
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=8G
+#SBATCH --time=02:00:00
+
+set -euo pipefail
+
+/network/iss/levy/migliaccio/multiscale/data/paris_01/code/envs/prevdem/bin/python \
+/network/iss/levy/migliaccio/multiscale/data/paris_01/code/connectome/final_sensitivity/02_model_raw_strength.py
