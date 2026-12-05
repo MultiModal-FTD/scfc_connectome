@@ -58,3 +58,34 @@ The subject/session stage is a SLURM array because fMRI extraction is naturally 
 - Cross-lag PLS explicitly tests earlier ΔSC against later ΔFC.
 - Baseline PLS axes are frozen and projected to all visits before the GAMM; this avoids comparing independently rotating latent axes longitudinally.
 - The GAMM residual `FC_observed - FC_expected(SC,time)` is a candidate structure–function resilience/vulnerability measure, not proof of compensation.
+
+## November 2026 methodological sensitivity analyses
+
+The final sensitivity workflow is located in:
+
+`models_connectome/final_sensitivity/`
+
+| Step | Analytical component |
+|---|---|
+| 02 | Alternative connectome construction |
+| 02 | Visit-specific structure-function coupling |
+| 02 | Raw structural strength modelling |
+| 02 | Comparison of methodological variants |
+| 03-05 | Final sensitivity aggregation and reporting |
+
+The workflow includes Python analysis scripts,
+SLURM submission scripts and a chained launcher:
+
+`models_connectome/final_sensitivity/launch_steps2_to5.sh`
+
+These scripts preserve the original HPC-oriented
+implementation and require the corresponding
+upstream derivatives and site configuration.
+
+## Normative biological interpretation
+
+General normative brain annotation processing is
+maintained in the separate brainmaps repository.
+
+Connectome-specific biological inference will be
+maintained within this repository when implemented.
